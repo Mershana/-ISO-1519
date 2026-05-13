@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор точности глюкометра и НМГ | Проверка по допуску 20%</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'SF Pro Text', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #e8eef4 0%, #d4dfe9 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(255,255,255,0.96);
+            border-radius: 48px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.05);
+            backdrop-filter: blur(0px);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .header {
+            background: #1e2f4e;
+            color: white;
+            padding: 28px 28px 20px 28px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header h1 small {
+            font-size: 0.8rem;
+            background: #2e4a73;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-weight: normal;
+        }
+        .header p {
+            margin: 12px 0 0 0;
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+        .content {
+            padding: 28px;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .input-field {
+            flex: 1;
+            min-width: 160px;
+        }
+        .input-field label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: #1e2f4e;
+            letter-spacing: 0.3px;
+        }
+        .input-field input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border: 2px solid #cddfe7;
+            border-radius: 32px;
+            background: white;
+            transition: 0.2s;
+            outline: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .input-field input:focus {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+        .examples {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            background: #f0f5fa;
+            padding: 15px 18px;
+            border-radius: 36px;
+            align-items: center;
+        }
+        .examples span {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1f5068;
+        }
+        .example-btn {
+            background: white;
+            border: 1px solid #bdd4e2;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+            color: #1e3b4f;
+        }
+        .example-btn:hover {
+            background: #e1f0f8;
+            border-color: #5f9bb0;
+            transform: scale(0.96);
+        }
+        .result-block {
+            background: #f8fafc;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 28px;
+            border: 1px solid #e2edf2;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px dashed #cbdde6;
+            padding: 12px 0;
+        }
+        .metric:last-child {
+            border-bottom: none;
+        }
+        .metric-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .metric-value {
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: #eef3f7;
+            padding: 4px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.5px;
+        }
+        .verdict {
+            margin-top: 20px;
+            padding: 18px 20px;
+            border-radius: 28px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            background: #ffffff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            border-left: 8px solid;
+            transition: all 0.2s;
+        }
+        .verdict.pass {
+            border-left-color: #2b7e3a;
+            background: #effaf1;
+            color: #1c5a2a;
+        }
+        .verdict.fail {
+            border-left-color: #c7362b;
+            background: #fff4f2;
+            color: #a13026;
+        }
+        .support-template {
+            background: #ffffffea;
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #cde3ec;
+            margin-top: 12px;
+        }
+        .support-template h4 {
+            margin: 0 0 12px 0;
+            font-size: 1rem;
+            color: #0b3b4f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .support-message {
+            background: #f2f6f9;
+            border-radius: 20px;
+            padding: 14px 18px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #1a2c3c;
+            border-left: 3px solid #2c7da0;
+        }
+        button.calc-btn {
+            background: #1e2f4e;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 48px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-top: 16px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        button.calc-btn:hover {
+            background: #143250;
+            transform: scale(0.98);
+        }
+        .footnote {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 24px;
+            color: #5f7f92;
+        }
+        @media (max-width: 520px) {
+            .content {
+                padding: 20px;
+            }
+            .metric-value {
+                font-size: 1rem;
+            }
+        }
+        hr {
+            margin: 18px 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #caddf0, transparent);
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>📊 Глюкометр vs НМГ <small>ISO 15197 / 20% правило</small></h1>
+        <p>Калькулятор абсолютной разницы, процентного расхождения и проверка соответствия порогу 20%</p>
+    </div>
+    <div class="content">
+        <!-- Поля ввода -->
+        <div class="input-group">
+            <div class="input-field">
+                <label>🩸 Значение глюкометра (эталон/капилляр)</label>
+                <input type="number" id="glucometer" step="any" value="15.9" placeholder="например, 15.9">
+            </div>
+            <div class="input-field">
+                <label>📡 Значение НМГ / датчик (CGM)</label>
+                <input type="number" id="cgm" step="any" value="11.3" placeholder="например, 11.3">
+            </div>
+        </div>
+
+        <!-- Примеры быстрые -->
+        <div class="examples">
+            <span>📋 Примеры:</span>
+            <button class="example-btn" data-g="15.9" data-c="11.3">🔹 15.9 / 11.3</button>
+            <button class="example-btn" data-g="8.2" data-c="9.8">🔸 8.2 / 9.8</button>
+            <button class="example-btn" data-g="5.0" data-c="6.2">🔹 5.0 / 6.2</button>
+            <button class="example-btn" data-g="12.0" data-c="9.4">🔸 12.0 / 9.4</button>
+        </div>
+
+        <!-- Панель результатов с динамикой -->
+        <div class="result-block" id="resultPanel">
+            <div class="metric">
+                <span class="metric-label">📐 Абсолютная разница:</span>
+                <span class="metric-value" id="absDiff">—</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">📈 Расхождение относительно глюкометра (Δ% от глюкометра):</span>
+                <span class="metric-value" id="percFromGlu">—</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">📉 Расхождение относительно НМГ (Δ% от датчика):</span>
+                <span class="metric-value" id="percFromCGM">—</span>
+            </div>
+        </div>
+
+        <!-- Вердикт по порогу 20% -->
+        <div id="verdictContainer"></div>
+
+        <!-- Шаблон для техподдержки -->
+        <div class="support-template">
+            <h4>📋 Шаблон ответа техподдержки (копировать)</h4>
+            <div class="support-message" id="supportTemplate">
+                <!-- динамически заполняется -->
+            </div>
+        </div>
+        <button class="calc-btn" id="refreshBtn">⟳ Пересчитать & Проверить</button>
+        <div class="footnote">
+            * Правило 20%: при уровне глюкозы >5,6 ммоль/л допускается отклонение до 20% от референсного значения. 
+            Для низких значений применяют абсолютный порог, но калькулятор показывает оба варианта расхождения.
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM элементы
+    const gluInput = document.getElementById('glucometer');
+    const cgmInput = document.getElementById('cgm');
+    const absDiffSpan = document.getElementById('absDiff');
+    const percFromGluSpan = document.getElementById('percFromGlu');
+    const percFromCGMSpan = document.getElementById('percFromCGM');
+    const verdictContainer = document.getElementById('verdictContainer');
+    const supportTemplateDiv = document.getElementById('supportTemplate');
+
+    // Функция расчета и рендеринга
+    function calculateAndDisplay() {
+        // Получаем значения и парсим числа с плавающей точкой
+        let gluValue = parseFloat(gluInput.value);
+        let cgmValue = parseFloat(cgmInput.value);
+
+        // Валидация
+        const isGluValid = !isNaN(gluValue) && isFinite(gluValue);
+        const isCgmValid = !isNaN(cgmValue) && isFinite(cgmValue);
+
+        if (!isGluValid || !isCgmValid) {
+            // Невалидные данные
+            absDiffSpan.textContent = '❌ Ошибка ввода';
+            percFromGluSpan.textContent = '—';
+            percFromCGMSpan.textContent = '—';
+            verdictContainer.innerHTML = `<div class="verdict fail" style="border-left-color:#b91c1c;">⚠️ Введите корректные числовые значения для глюкометра и НМГ.</div>`;
+            supportTemplateDiv.textContent = 'Некорректные данные. Пожалуйста, введите числовые показатели глюкозы (например, 15.9 и 11.3).';
+            return;
+        }
+
+        // 1. Абсолютная разница (|глюк - нмг|)
+        const absoluteDiff = Math.abs(gluValue - cgmValue);
+        absDiffSpan.textContent = `${absoluteDiff.toFixed(2)} ммоль/л`;
+
+        // 2. Процент расхождения относительно значения глюкометра: (|CGM - Glu| / Glu) * 100%
+        let percentFromGlu = null;
+        let percentFromGluFormatted = '—';
+        if (gluValue !== 0 && isFinite(gluValue)) {
+            percentFromGlu = (absoluteDiff / Math.abs(gluValue)) * 100;
+            percentFromGluFormatted = `${percentFromGlu.toFixed(2)}%`;
+        } else {
+            percentFromGluFormatted = 'не определено (глюкометр = 0)';
+        }
+        percFromGluSpan.textContent = percentFromGluFormatted;
+
+        // 3. Процент расхождения относительно НМГ: (|CGM - Glu| / CGM) * 100%
+        let percentFromCGM = null;
+        let percentFromCGMFormatted = '—';
+        if (cgmValue !== 0 && isFinite(cgmValue)) {
+            percentFromCGM = (absoluteDiff / Math.abs(cgmValue)) * 100;
+            percentFromCGMFormatted = `${percentFromCGM.toFixed(2)}%`;
+        } else {
+            percentFromCGMFormatted = 'не определено (НМГ = 0)';
+        }
+        percFromCGMSpan.textContent = percentFromCGMFormatted;
+
+        // 4. Проверка по порогу 20% (относительно значения глюкометра — клинический стандарт)
+        //    По правилу ISO 15197:2013, для глюкозы >5.6 ммоль/л допускается ±15%,
+        //    но часто используется допуск 20% для CGM-систем. В условии: проверка по порогу 20%.
+        //    Проверяем: расхождение относительно глюкометра <= 20% ?
+        let meets20Percent = false;
+        let meetsMessage = '';
+        let statusClass = 'fail';
+
+        if (percentFromGlu !== null && percentFromGlu !== undefined && isFinite(percentFromGlu) && gluValue !== 0) {
+            meets20Percent = (percentFromGlu <= 20.0);
+            if (meets20Percent) {
+                statusClass = 'pass';
+                meetsMessage = `✅ ПАРА УКЛАДЫВАЕТСЯ В ДОПУСК: расхождение ${percentFromGlu.toFixed(2)}% ≤ 20% относительно показателя глюкометра (${gluValue} ммоль/л).`;
+            } else {
+                meetsMessage = `❌ ПАРА НЕ УКЛАДЫВАЕТСЯ В ДОПУСК 20%: отклонение ${percentFromGlu.toFixed(2)}% превышает порог 20% (относительно глюкометра ${gluValue} ммоль/л). Рекомендуется повторить измерения или проверить калибровку датчика.`;
+            }
+        } else {
+            meetsMessage = `⚠️ Невозможно оценить процент отклонения (глюкометр = 0). Проверьте данные.`;
+        }
+
+        // Дополнительная эмфаза: также показываем абсолютный порог из любопытства, но вердикт на основе 20% от референса (глюкометр)
+        const verdictHtml = `
+            <div class="verdict ${statusClass}">
+                <strong>⚖️ Результат проверки по правилу 20%:</strong><br>
+                ${meetsMessage}
+                <div style="font-size:0.85rem; margin-top: 10px;">📌 Абсолютная разница = ${absoluteDiff.toFixed(2)} ммоль/л | Относительно НМГ = ${percentFromCGMFormatted}</div>
+            </div>
+        `;
+        verdictContainer.innerHTML = verdictHtml;
+
+        // 5. Формирование расширенного шаблона для техподдержки (формула + результат + короткий вывод)
+        let shortVerdictText = '';
+        if (percentFromGlu !== null && isFinite(percentFromGlu) && gluValue !== 0) {
+            if (percentFromGlu <= 20.0) {
+                shortVerdictText = `✅ Соответствует допуску: отклонение ${percentFromGlu.toFixed(2)}% в пределах 20%.`;
+            } else {
+                shortVerdictText = `❌ НЕ соответствует допуску: отклонение ${percentFromGlu.toFixed(2)}% превышает порог 20%.`;
+            }
+        } else {
+            shortVerdictText = `⚠️ Некорректные данные для расчета процента.`;
+        }
+
+        // Формулы и четкое описание
+        const supportText = `
+📋 ОФОРМЛЕНИЕ ЗАПРОСА ТЕХПОДДЕРЖКИ (сравнение НМГ и глюкометра)
+
+▶ Исходные данные:
+   • Глюкометр (референс): ${gluValue} ммоль/л
+   • Датчик НМГ / CGM: ${cgmValue} ммоль/л
+
+▶ Формулы расчёта:
+   1. Абсолютная разница = |Глюкометр – НМГ| = |${gluValue} - ${cgmValue}| = ${absoluteDiff.toFixed(2)} ммоль/л
+   2. Расхождение % от глюкометра = (Абс.разница / |Глюкометр|) × 100% = (${absoluteDiff.toFixed(2)} / ${Math.abs(gluValue).toFixed(4)}) × 100% = ${percentFromGlu !== null ? percentFromGlu.toFixed(2) : '?'}%
+   3. Расхождение % от НМГ = (Абс.разница / |НМГ|) × 100% = (${absoluteDiff.toFixed(2)} / ${Math.abs(cgmValue).toFixed(4)}) × 100% = ${percentFromCGM !== null ? percentFromCGM.toFixed(2) : '?'}%
+
+▶ Результаты вычислений:
+   • Абсолютная разница: ${absoluteDiff.toFixed(2)} ммоль/л
+   • Расхождение относительно глюкометра: ${percentFromGlu !== null ? percentFromGlu.toFixed(2) + '%' : 'не определено'}
+   • Расхождение относительно НМГ: ${percentFromCGM !== null ? percentFromCGM.toFixed(2) + '%' : 'не определено'}
+
+▶ Проверка по порогу 20% (относительно референсного глюкометра):
+   ${shortVerdictText}
+
+▶ Короткий вывод для клиента: 
+   ${meetsMessage.replace(/[✅❌⚠️]/g, '').trim()}
+
+Рекомендация: ${percentFromGlu !== null && percentFromGlu > 20 ? 'Обратите внимание на возможный дрейф сенсора, проверьте правильность нанесения датчика и при необходимости выполните калибровку (если поддерживается).' : 'Измерения находятся в допустимом диапазоне, датчик работает корректно.'}
+        `.trim();
+
+        supportTemplateDiv.textContent = supportText;
+    }
+
+    // Функция обновления значений при клике на пример
+    function setExample(gluVal, cgmVal) {
+        gluInput.value = gluVal;
+        cgmInput.value = cgmVal;
+        calculateAndDisplay();
+    }
+
+    // Добавляем слушатели на кнопки примеров
+    const exampleButtons = document.querySelectorAll('.example-btn');
+    exampleButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const glu = btn.getAttribute('data-g');
+            const cgm = btn.getAttribute('data-c');
+            if (glu !== null && cgm !== null) {
+                setExample(parseFloat(glu), parseFloat(cgm));
+            }
+        });
+    });
+
+    // Обновить по кнопке пересчитать
+    const refreshBtn = document.getElementById('refreshBtn');
+    refreshBtn.addEventListener('click', () => {
+        calculateAndDisplay();
+    });
+
+    // Реальное изменение полей в реальном времени? добавим при ручном вводе автопересчет
+    gluInput.addEventListener('input', () => calculateAndDisplay());
+    cgmInput.addEventListener('input', () => calculateAndDisplay());
+
+    // Инициализация по умолчанию: значения 15.9 и 11.3
+    // Они уже установлены в HTML, но для надежности вызовем расчет
+    window.addEventListener('DOMContentLoaded', () => {
+        // проверяем, есть ли значения, если пустые – выставим пример
+        if (gluInput.value === '') gluInput.value = '15.9';
+        if (cgmInput.value === '') cgmInput.value = '11.3';
+        calculateAndDisplay();
+    });
+</script>
+</body>
+</html>
